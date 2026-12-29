@@ -1,0 +1,162 @@
+FILEGUARD LAB GUIDE
+===================
+
+BEFORE THE LAB
+--------------
+1. Download and extract FileGuard_Lab_Package.zip.
+2. Open the extracted FileGuard_Lab_Package folder.
+3. Make sure the folder contains fileguard.py, RUN_FILEGUARD.bat,
+   monitored, originals, test_files and logs.
+4. Python 3 must be installed. To check, open Command Prompt and type:
+       python --version
+   If Windows says Python is not recognized, install Python 3 from
+   https://www.python.org/downloads/ and select "Add Python to PATH".
+5. Do not move individual files out of the project folder.
+
+LAB OVERVIEW
+------------
+You will test four required cases:
+TC01 - clean file
+TC02 - modified file
+TC03 - harmless TEST_SIGNATURE file
+TC04 - missing file
+
+The application and test files are local. No malware or external systems
+are involved.
+
+PART A - START THE SYSTEM AND CREATE THE BASELINE
+-------------------------------------------------
+1. Double-click RUN_FILEGUARD.bat.
+2. A black terminal window opens with the FileGuard menu.
+3. Type 1 and press Enter.
+4. FileGuard calculates SHA-256 hashes for the files in monitored.
+5. Confirm that a baseline is created and that the listed files include:
+       confidential_report.txt
+       employee_records.txt
+       notes.txt
+6. This baseline is the original reference. Do not recreate it after
+   modifying or deleting files during the tests.
+7. Take a screenshot showing the baseline output. Suggested evidence name:
+       E01_baseline.png
+
+PART B - TC01: CLEAN FILE
+-------------------------
+1. In the FileGuard menu, type 2 and press Enter.
+2. The files should show CLEAN because their hashes match the baseline.
+3. Take a screenshot of the verification output.
+   Suggested evidence name: E02_clean_test.png
+4. Explain: "The observed SHA-256 values match the stored baseline, so
+   FileGuard reports the files as clean."
+
+PART C - TC02: MODIFIED FILE
+----------------------------
+1. Open the project folder, then open monitored.
+2. Open confidential_report.txt using Notepad.
+3. Add this line at the bottom:
+       Unauthorized change for classroom demonstration.
+4. Save the file and close Notepad.
+5. Return to FileGuard. Choose option 2.
+6. confidential_report.txt should show MODIFIED / hash mismatch.
+7. Other unchanged files should remain CLEAN.
+8. Take a screenshot.
+   Suggested evidence name: E03_modified_test.png
+9. Explain: "Changing the file content changes its SHA-256 fingerprint.
+   The current hash no longer matches the original baseline."
+
+PART D - TC03: HARMLESS SIGNATURE TEST
+--------------------------------------
+1. In FileGuard, choose option 3.
+2. FileGuard scans files in the supplied test_files folder.
+3. test_signature_sample.txt contains the literal TEST_SIGNATURE string.
+4. It should show SIGNATURE DETECTED / ALERT.
+5. Take a screenshot.
+   Suggested evidence name: E04_signature_test.png
+6. Explain: "This is a harmless signature-based demonstration. The
+   program searches for a predefined text pattern; it is not executing
+   or identifying real malware."
+
+PART E - TC04: MISSING FILE
+---------------------------
+1. Open the project folder, then monitored.
+2. Delete notes.txt. Do not delete it from originals.
+3. Return to FileGuard and choose option 2.
+4. notes.txt should show MISSING because it exists in the baseline but
+   is no longer present in the monitored folder.
+5. Take a screenshot.
+   Suggested evidence name: E05_missing_test.png
+6. Explain: "FileGuard compares the baseline file list with the current
+   monitored folder and reports a baseline file that is no longer there."
+
+PART F - SHOW THE AUDIT LOG
+---------------------------
+1. In FileGuard, choose option 4.
+2. Show the timestamp, event, filename and status for the tests.
+3. Take a screenshot.
+   Suggested evidence name: E06_audit_log.png
+4. The log is saved at logs/audit_log.jsonl.
+5. It is a JSON Lines file: each line is a separate JSON event.
+6. Open it in Notepad if you want to show the raw records.
+
+AFTER THE LAB
+-------------
+1. Do not edit audit_log.jsonl manually.
+2. Keep the screenshots in the evidence folder.
+3. If you want to repeat the lab, close FileGuard and double-click
+   RESET_LAB.bat.
+4. Reset restores the original files and removes baseline.json.
+5. Start FileGuard again and choose option 1 to create a fresh baseline.
+6. The audit log is retained so you can keep a history. If you want a
+   completely fresh log, close FileGuard and delete logs/audit_log.jsonl
+   manually before restarting.
+
+EXPECTED RESULTS
+----------------
+TC01 Clean file:
+  Expected: CLEAN
+  Meaning: Current hash matches the stored baseline.
+
+TC02 Modified file:
+  Expected: MODIFIED
+  Meaning: Current hash differs from the stored baseline.
+
+TC03 Signature-positive test file:
+  Expected: SIGNATURE DETECTED
+  Meaning: The literal TEST_SIGNATURE string was found.
+
+TC04 Missing file:
+  Expected: MISSING
+  Meaning: A file listed in the baseline is absent from monitored.
+
+TROUBLESHOOTING
+---------------
+- "Python was not found": install Python 3 and enable Add Python to PATH.
+- Window closes too quickly: start using RUN_FILEGUARD.bat; it pauses
+  when the program exits.
+- Baseline missing: choose option 1 before option 2.
+- No alert for modified file: confirm you edited monitored/
+  confidential_report.txt, saved it, and did not recreate the baseline.
+- No missing alert: confirm notes.txt was deleted from monitored, not
+  originals.
+- Signature not detected: do not change the exact text TEST_SIGNATURE
+  in test_files/test_signature_sample.txt.
+
+LIMITATIONS TO EXPLAIN IN THE PRESENTATION
+-------------------------------------------
+False positive:
+A legitimate file that happens to contain TEST_SIGNATURE will also
+trigger an alert. A text match does not prove a file is malicious.
+
+Missed detection:
+A suspicious file that does not contain the exact predefined string
+will not be detected by this simple signature scan.
+
+Improvement:
+Add real-time file-system monitoring, access controls, a larger
+maintained detection rule set, and centralized protected logging.
+
+IMPORTANT
+---------
+The baseline file itself is stored locally and is not cryptographically
+signed. A person with sufficient access could alter both a monitored
+file and its baseline. A production system should protect the baseline
+and logs using restricted permissions, secure storage and monitoring.

@@ -1,0 +1,2 @@
+GENERAL NOTES - SAMPLE DATA
+Original file used to demonstrate missing-file detection.

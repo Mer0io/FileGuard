@@ -1,0 +1,4 @@
+EMPLOYEE RECORDS - SAMPLE DATA
+Employee: Example User
+Department: Information Technology
+No real personal information is included.

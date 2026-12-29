@@ -1,0 +1,1 @@
+FileGuard will create audit_log.jsonl here when you run tests.

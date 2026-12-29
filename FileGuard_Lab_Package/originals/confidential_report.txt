@@ -1,0 +1,4 @@
+CONFIDENTIAL REPORT - SAMPLE DATA
+Department: Administration
+Document status: Approved
+This is fictional classroom data only.

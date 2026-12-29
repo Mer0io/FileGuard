@@ -1,0 +1,3 @@
+Harmless classroom test file.
+This file is not malware and does not execute anything.
+TEST_SIGNATURE

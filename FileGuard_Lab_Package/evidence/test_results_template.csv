@@ -1,0 +1,5 @@
+Test ID,Test scenario,Expected result,Observed result,Pass/Fail,Screenshot filename,Timestamp,Member responsible
+TC01,Clean file,All unchanged baseline files report CLEAN,,,,,
+TC02,Modified file,confidential_report.txt reports MODIFIED,,,,,
+TC03,Signature-positive test file,test_signature_sample.txt reports SIGNATURE DETECTED,,,,,
+TC04,Missing file,notes.txt reports MISSING,,,,,
